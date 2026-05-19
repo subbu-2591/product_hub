@@ -1,0 +1,49 @@
+.overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.45);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 1000;
+  animation: fadeIn 0.2s ease;
+}
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+.modal {
+  background: #fff;
+  border-radius: 18px;
+  padding: 32px 28px;
+  max-width: 380px;
+  width: 90%;
+  text-align: center;
+  box-shadow: 0 16px 48px rgba(0,0,0,0.2);
+  animation: popIn 0.2s ease;
+}
+@keyframes popIn {
+  from { transform: scale(0.93); opacity: 0; }
+  to   { transform: scale(1);    opacity: 1; }
+}
+
+.iconWrap {
+  width: 56px; height: 56px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 16px;
+}
+.danger { background: #fee2e2; color: #dc2626; }
+.info   { background: #dbeafe; color: #2563eb; }
+
+.title   { font-size: 20px; font-weight: 800; margin-bottom: 8px; }
+.message { color: #64748b; font-size: 14px; line-height: 1.6; margin-bottom: 24px; }
+
+.actions { display: flex; gap: 12px; }
+
+.cancel, .confirm {
+  flex: 1; padding: 12px;
+  border-radius: 10px; border: none;
+  font-size: 14px; font-weight: 700;
+  cursor: pointer; transition: opacity 0.2s;
+}
+.cancel { background: #f1f5f9; color: #475569; }
+.cancel:hover { background: #e2e8f0; }
+.confirmDanger  { background: #dc2626; color: #fff; }
+.confirmPrimary { background: #2563eb; color: #fff; }
+.confirm:hover { opacity: 0.88; }

@@ -1,203 +1,376 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>View All Products</title>
-    <style>
-        * {
-            box-sizing: border-box;
-            font-family: Arial, sans-serif;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>All Products</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', Arial, sans-serif; background: #f1f5f9; color: #1e293b; min-height: 100vh; display: flex; flex-direction: column; }
 
-        body {
-            margin: 0;
-            background: #f8fafc;
-        }
+    nav {
+      background: #0f172a; color: #fff; padding: 16px 32px;
+      display: flex; align-items: center; justify-content: space-between;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.3);
+    }
+    .nav-brand { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 700; color: #fff; text-decoration: none; }
+    .nav-brand svg { width: 26px; height: 26px; }
+    .nav-right { display: flex; align-items: center; gap: 12px; }
+    .btn-back {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #334155; color: #fff; text-decoration: none;
+      padding: 9px 18px; border-radius: 8px; font-weight: 600; font-size: 14px;
+      transition: background .2s;
+    }
+    .btn-back:hover { background: #475569; }
+    .btn-back svg { width: 16px; height: 16px; }
+    .btn-reload {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #d97706; color: #fff; border: none;
+      padding: 9px 18px; border-radius: 8px; font-weight: 600; font-size: 14px;
+      cursor: pointer; transition: background .2s;
+    }
+    .btn-reload:hover { background: #b45309; }
+    .btn-reload svg { width: 16px; height: 16px; }
 
-        header {
-            background: #0f172a;
-            color: white;
-            padding: 20px 25px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
+    main { flex: 1; width: 95%; max-width: 1200px; margin: 36px auto; padding: 0 4px; }
 
-        .btn-link {
-            text-decoration: none;
-            background: #2563eb;
-            color: white;
-            padding: 10px 16px;
-            border-radius: 8px;
-            font-weight: bold;
-        }
+    .toolbar {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 12px; margin-bottom: 24px;
+    }
+    .toolbar-left h1 { font-size: 24px; font-weight: 800; }
+    .toolbar-left p  { color: #64748b; font-size: 13px; margin-top: 2px; }
 
-        .container {
-            width: 95%;
-            max-width: 1200px;
-            margin: 35px auto;
-            background: white;
-            padding: 25px;
-            border-radius: 14px;
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
-        }
+    .search-input {
+      padding: 10px 14px; border: 1.5px solid #cbd5e1; border-radius: 10px;
+      font-size: 14px; font-family: inherit; width: 240px;
+      transition: border-color .2s, box-shadow .2s; background: #fff;
+    }
+    .search-input:focus {
+      outline: none; border-color: #d97706;
+      box-shadow: 0 0 0 3px rgba(217,119,6,0.12);
+    }
 
-        button {
-            background: #2563eb;
-            color: white;
-            border: none;
-            padding: 12px 18px;
-            border-radius: 8px;
-            font-size: 15px;
-            font-weight: bold;
-            cursor: pointer;
-            margin-bottom: 18px;
-        }
+    /* view toggle */
+    .view-toggle { display: flex; gap: 6px; }
+    .view-btn {
+      padding: 8px 12px; border: 1.5px solid #e2e8f0; border-radius: 8px;
+      background: #fff; cursor: pointer; color: #64748b; transition: all .2s;
+    }
+    .view-btn.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+    .view-btn svg { width: 16px; height: 16px; display: block; }
 
-        button:hover {
-            background: #1d4ed8;
-        }
+    /* loading */
+    .spinner {
+      display: flex; align-items: center; justify-content: center;
+      padding: 60px; color: #94a3b8; gap: 12px; font-size: 15px;
+    }
+    .spin { animation: spin .8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
 
-        .message {
-            margin-top: 10px;
-            margin-bottom: 15px;
-            padding: 12px;
-            border-radius: 8px;
-            background: #dbeafe;
-            color: #1d4ed8;
-            font-weight: bold;
-        }
+    /* empty */
+    .empty {
+      text-align: center; padding: 60px 20px; color: #94a3b8;
+    }
+    .empty svg { width: 56px; height: 56px; margin-bottom: 14px; }
+    .empty p { font-size: 15px; }
 
-        .empty-message {
-            padding: 12px;
-            border-radius: 8px;
-            background: #f1f5f9;
-            color: #475569;
-            font-weight: bold;
-        }
+    /* ── GRID VIEW ── */
+    .grid-view {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 20px;
+    }
+    .prod-card {
+      background: #fff; border-radius: 14px; overflow: hidden;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.07); border: 1px solid #e2e8f0;
+      transition: transform .2s, box-shadow .2s;
+      display: flex; flex-direction: column;
+    }
+    .prod-card:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(0,0,0,0.12); }
+    .prod-card img {
+      width: 100%; height: 180px; object-fit: cover;
+      background: #f1f5f9; display: block;
+    }
+    .prod-card .card-body { padding: 16px; flex: 1; display: flex; flex-direction: column; }
+    .prod-card h3 { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+    .prod-card .desc {
+      font-size: 13px; color: #64748b; line-height: 1.5;
+      flex: 1; margin-bottom: 12px;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .prod-card .card-footer {
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .prod-card .price { font-size: 16px; font-weight: 800; color: #16a34a; }
+    .prod-card .id-badge {
+      background: #f1f5f9; color: #64748b;
+      font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px;
+    }
+    .prod-card .card-actions { display: flex; gap: 6px; margin-top: 12px; }
+    .prod-card .card-actions a {
+      flex: 1; text-align: center; text-decoration: none;
+      padding: 7px; border-radius: 8px; font-size: 12px; font-weight: 700;
+      transition: opacity .2s;
+    }
+    .prod-card .card-actions a:hover { opacity: .8; }
+    .a-edit { background: #dbeafe; color: #1d4ed8; }
+    .a-del  { background: #fee2e2; color: #dc2626; }
 
-        .table-wrapper {
-            overflow-x: auto;
-        }
+    /* ── TABLE VIEW ── */
+    .table-wrap { overflow-x: auto; border-radius: 14px; border: 1px solid #e2e8f0; }
+    table { width: 100%; border-collapse: collapse; min-width: 700px; background: #fff; }
+    thead th {
+      background: #f8fafc; padding: 13px 16px;
+      text-align: left; font-size: 12px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: .5px; color: #64748b;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    tbody tr { border-bottom: 1px solid #f1f5f9; transition: background .15s; }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: #f8fafc; }
+    td { padding: 13px 16px; font-size: 14px; vertical-align: middle; }
+    td img {
+      width: 56px; height: 56px; object-fit: cover;
+      border-radius: 8px; border: 1px solid #e2e8f0;
+    }
+    .td-name { font-weight: 700; }
+    .td-desc { color: #64748b; max-width: 260px; }
+    .td-price { font-weight: 800; color: #16a34a; white-space: nowrap; }
+    .td-actions { display: flex; gap: 6px; }
+    .td-actions a {
+      text-decoration: none; padding: 6px 12px; border-radius: 7px;
+      font-size: 12px; font-weight: 700; transition: opacity .2s;
+    }
+    .td-actions a:hover { opacity: .8; }
 
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            min-width: 900px;
-        }
+    /* count badge */
+    .count-badge {
+      display: inline-block; background: #0f172a; color: #fff;
+      font-size: 12px; font-weight: 700; padding: 3px 10px;
+      border-radius: 20px; margin-left: 8px; vertical-align: middle;
+    }
 
-        table, th, td {
-            border: 1px solid #cbd5e1;
-        }
+    #toast {
+      position: fixed; bottom: 28px; right: 28px;
+      padding: 14px 22px; border-radius: 12px;
+      font-weight: 600; font-size: 14px;
+      box-shadow: 0 6px 24px rgba(0,0,0,0.15);
+      opacity: 0; transform: translateY(12px);
+      transition: opacity .3s, transform .3s;
+      pointer-events: none; z-index: 999; max-width: 320px;
+    }
+    #toast.show { opacity: 1; transform: translateY(0); }
+    #toast.success { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+    #toast.error   { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
 
-        th, td {
-            padding: 12px;
-            text-align: left;
-            vertical-align: top;
-        }
-
-        th {
-            background: #e2e8f0;
-        }
-
-        .product-image {
-            width: 100px;
-            height: 100px;
-            object-fit: cover;
-            border-radius: 8px;
-            border: 1px solid #cbd5e1;
-            display: block;
-        }
-
-        .url-cell {
-            word-break: break-word;
-            max-width: 250px;
-        }
-    </style>
+    footer { text-align: center; padding: 16px; color: #94a3b8; font-size: 13px; border-top: 1px solid #e2e8f0; }
+  </style>
 </head>
 <body>
-    <header>
-        <h1>View All Products</h1>
-        <a class="btn-link" href="product_management.html">Back</a>
-    </header>
 
-    <div class="container">
-        <button onclick="viewAllProducts()">Load All Products</button>
+  <nav>
+    <a class="nav-brand" href="admin_home.html">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round"
+          d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10"/>
+      </svg>
+      ProductHub
+    </a>
+    <div class="nav-right">
+      <button class="btn-reload" onclick="loadProducts()">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round"
+            d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11
+               11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+        </svg>
+        Refresh
+      </button>
+      <a class="btn-back" href="product_management.html">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+        </svg>
+        Back
+      </a>
+    </div>
+  </nav>
 
-        <div id="messageArea"></div>
-        <div id="resultArea"></div>
+  <main>
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <h1>All Products <span class="count-badge" id="countBadge">0</span></h1>
+        <p>Browse and manage your complete product catalog.</p>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+        <input class="search-input" type="text" id="searchInput"
+               placeholder="Filter by name..." oninput="filterProducts()" />
+        <div class="view-toggle">
+          <button class="view-btn active" id="gridBtn" onclick="setView('grid')" title="Grid view">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6z
+                   M14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6z
+                   M4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2z
+                   M14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
+            </svg>
+          </button>
+          <button class="view-btn" id="tableBtn" onclick="setView('table')" title="Table view">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M4 6h16M4 10h16M4 14h16M4 18h16"/>
+            </svg>
+          </button>
+        </div>
+      </div>
     </div>
 
-    <script>
-        async function viewAllProducts() {
-            const messageArea = document.getElementById("messageArea");
-            const resultArea = document.getElementById("resultArea");
+    <div id="contentArea"></div>
+  </main>
 
-            try {
-                const response = await fetch("/viewAllProducts");
+  <footer>Product Management System &copy; 2025</footer>
+  <div id="toast"></div>
 
-                if (!response.ok) {
-                    messageArea.innerHTML =
-                        `<div class="message">Unable to fetch products.</div>`;
-                    resultArea.innerHTML = "";
-                    return;
-                }
+  <script>
+    let allProducts = [];
+    let currentView = 'grid';
 
-                const products = await response.json();
+    function showToast(msg, type) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.className = 'show ' + type;
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => { t.className = ''; }, 3500);
+    }
 
-                messageArea.innerHTML =
-                    `<div class="message">All products fetched successfully.</div>`;
+    function setView(v) {
+      currentView = v;
+      document.getElementById('gridBtn').classList.toggle('active', v === 'grid');
+      document.getElementById('tableBtn').classList.toggle('active', v === 'table');
+      renderProducts(filtered());
+    }
 
-                if (!products || products.length === 0) {
-                    resultArea.innerHTML =
-                        `<div class="empty-message">No products found.</div>`;
-                    return;
-                }
+    function filtered() {
+      const q = document.getElementById('searchInput').value.toLowerCase();
+      return q ? allProducts.filter(p => (p.name || '').toLowerCase().includes(q)) : allProducts;
+    }
 
-                let rows = "";
+    function filterProducts() {
+      renderProducts(filtered());
+    }
 
-                products.forEach(product => {
-                    rows += `
-                        <tr>
-                            <td>${product.id ?? ""}</td>
-                            <td>${product.name ?? ""}</td>
-                            <td>${product.description ?? ""}</td>
-                            <td>${product.price ?? ""}</td>
-                            
-                            <td>
-                                <img
-                                    class="product-image"
-                                    src="${product.photoUrl ?? ""}"
-                                    alt="Product Image"
-                                    onerror="this.src='https://via.placeholder.com/100?text=No+Image'"
-                                />
-                            </td>
-                        </tr>
-                    `;
-                });
+    function escape(str) {
+      return String(str ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
 
-                resultArea.innerHTML = `
-                    <div class="table-wrapper">
-                        <table>
-                            <tr>
-                                <th>ID</th>
-                                <th>Name</th>
-                                <th>Description</th>
-                                <th>Product Price</th>
-                                <th>Product Preview</th>
-                            </tr>
-                            ${rows}
-                        </table>
+    function renderProducts(products) {
+      const area = document.getElementById('contentArea');
+      document.getElementById('countBadge').textContent = products.length;
+
+      if (!products.length) {
+        area.innerHTML = `
+          <div class="empty">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2
+                   2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414
+                   2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1
+                   1 0 006.586 13H4"/>
+            </svg>
+            <p>No products found.</p>
+          </div>`;
+        return;
+      }
+
+      if (currentView === 'grid') {
+        area.innerHTML = `<div class="grid-view">${products.map(p => `
+          <div class="prod-card">
+            <img src="${escape(p.photoUrl)}" alt="${escape(p.name)}"
+                 onerror="this.src='https://placehold.co/400x180?text=No+Image'" />
+            <div class="card-body">
+              <h3>${escape(p.name)}</h3>
+              <p class="desc">${escape(p.description)}</p>
+              <div class="card-footer">
+                <span class="price">₹${p.price ?? 0}</span>
+                <span class="id-badge">ID: ${p.id}</span>
+              </div>
+              <div class="card-actions">
+                <a class="a-edit" href="update_product.html">✏ Edit</a>
+                <a class="a-del"  href="delete_product.html">🗑 Delete</a>
+              </div>
+            </div>
+          </div>`).join('')}</div>`;
+      } else {
+        area.innerHTML = `
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Image</th>
+                  <th>ID</th>
+                  <th>Name</th>
+                  <th>Description</th>
+                  <th>Price</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${products.map(p => `
+                <tr>
+                  <td><img src="${escape(p.photoUrl)}" alt="${escape(p.name)}"
+                           onerror="this.src='https://placehold.co/56x56?text=?'" /></td>
+                  <td>${p.id}</td>
+                  <td class="td-name">${escape(p.name)}</td>
+                  <td class="td-desc">${escape(p.description)}</td>
+                  <td class="td-price">₹${p.price ?? 0}</td>
+                  <td>
+                    <div class="td-actions">
+                      <a class="a-edit" href="update_product.html">✏ Edit</a>
+                      <a class="a-del"  href="delete_product.html">🗑 Delete</a>
                     </div>
-                `;
-            } catch (error) {
-                messageArea.innerHTML =
-                    `<div class="message">Something went wrong while fetching products.</div>`;
-                resultArea.innerHTML = "";
-                console.error(error);
-            }
-        }
-    </script>
+                  </td>
+                </tr>`).join('')}
+              </tbody>
+            </table>
+          </div>`;
+      }
+    }
+
+    async function loadProducts() {
+      const area = document.getElementById('contentArea');
+      area.innerHTML = `
+        <div class="spinner">
+          <svg class="spin" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="width:28px;height:28px">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11
+                 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+          </svg>
+          Loading products...
+        </div>`;
+
+      try {
+        const res = await fetch('/viewAllProducts');
+        if (!res.ok) throw new Error('Server error');
+        allProducts = await res.json();
+        renderProducts(filtered());
+        showToast(`Loaded ${allProducts.length} product(s).`, 'success');
+      } catch (e) {
+        area.innerHTML = `
+          <div class="empty">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" style="color:#ef4444">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667
+                   1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464
+                   0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+            </svg>
+            <p>Could not load products. Is the server running on port 8081?</p>
+          </div>`;
+        showToast('Failed to load products.', 'error');
+      }
+    }
+
+    // Auto-load on page open
+    loadProducts();
+  </script>
 </body>
 </html>

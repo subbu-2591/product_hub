@@ -1,0 +1,82 @@
+.hero {
+  background: linear-gradient(135deg, #0f172a, #1e3a8a);
+  border-radius: 18px;
+  padding: 36px 32px;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 28px;
+  flex-wrap: wrap;
+}
+
+.heroText h1 { font-size: 26px; font-weight: 800; margin-bottom: 8px; }
+.heroText p  { color: #94a3b8; font-size: 14px; max-width: 420px; line-height: 1.6; }
+
+.statBadge {
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 14px;
+  padding: 18px 28px;
+  text-align: center;
+  backdrop-filter: blur(6px);
+  flex-shrink: 0;
+}
+.statNum   { display: block; font-size: 36px; font-weight: 800; color: #60a5fa; }
+.statLabel { font-size: 12px; color: #94a3b8; text-transform: uppercase; letter-spacing: .6px; }
+
+/* ── Cards ── */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 18px;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 24px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: transform 0.2s, box-shadow 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lg);
+}
+
+.cardIcon {
+  width: 48px; height: 48px;
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 4px;
+}
+
+.card h3 { font-size: 15px; font-weight: 700; }
+.card p  { font-size: 13px; color: var(--muted); line-height: 1.5; flex: 1; }
+
+.cardArrow {
+  font-size: 18px;
+  align-self: flex-end;
+  opacity: 0.4;
+  transition: opacity 0.2s, transform 0.2s;
+}
+.card:hover .cardArrow { opacity: 1; transform: translateX(4px); }
+
+/* colour variants */
+.green  .cardIcon { background: #dcfce7; color: #16a34a; }
+.blue   .cardIcon { background: #dbeafe; color: #2563eb; }
+.red    .cardIcon { background: #fee2e2; color: #dc2626; }
+.purple .cardIcon { background: #ede9fe; color: #7c3aed; }
+.amber  .cardIcon { background: #fef3c7; color: #d97706; }
+
+.green:hover  { border-color: #86efac; }
+.blue:hover   { border-color: #93c5fd; }
+.red:hover    { border-color: #fca5a5; }
+.purple:hover { border-color: #c4b5fd; }
+.amber:hover  { border-color: #fcd34d; }

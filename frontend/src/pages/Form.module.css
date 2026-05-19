@@ -1,0 +1,168 @@
+/* Shared form styles used by Add, Update, Delete, View pages */
+
+.page { max-width: 620px; }
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.headerIcon {
+  width: 50px; height: 50px;
+  border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.green  { background: #dcfce7; color: #16a34a; }
+.blue   { background: #dbeafe; color: #2563eb; }
+.red    { background: #fee2e2; color: #dc2626; }
+.purple { background: #ede9fe; color: #7c3aed; }
+
+.title { font-size: 22px; font-weight: 800; }
+.sub   { color: var(--muted); font-size: 13px; margin-top: 2px; }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 28px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* ── Fields ── */
+.field { display: flex; flex-direction: column; gap: 6px; }
+
+.label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #374151;
+}
+.req { color: #ef4444; }
+
+.input, .inputError {
+  padding: 11px 14px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-family: inherit;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  background: #f8fafc;
+  width: 100%;
+}
+.input {
+  border: 1.5px solid var(--border);
+}
+.input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+  background: #fff;
+}
+.inputError {
+  border: 1.5px solid #ef4444;
+  background: #fff5f5;
+}
+.inputError:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(239,68,68,0.1);
+}
+
+.textarea { min-height: 100px; resize: vertical; }
+
+.errMsg { font-size: 12px; color: #ef4444; font-weight: 500; }
+
+/* ── Image preview ── */
+.preview {
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  max-height: 200px;
+}
+.preview img {
+  width: 100%;
+  max-height: 200px;
+  object-fit: cover;
+  display: block;
+}
+
+/* ── Buttons ── */
+.btn {
+  padding: 13px;
+  border: none;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity 0.2s, transform 0.15s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.btn:hover:not(:disabled) { opacity: 0.88; transform: translateY(-1px); }
+.btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+.btnGreen  { background: #16a34a; color: #fff; }
+.btnBlue   { background: #2563eb; color: #fff; }
+.btnRed    { background: #dc2626; color: #fff; }
+.btnGhost  { background: #f1f5f9; color: #475569; }
+
+/* ── Fetch row (used in Update / View) ── */
+.fetchRow {
+  display: flex;
+  gap: 10px;
+}
+.fetchRow .input { flex: 1; }
+.fetchBtn {
+  padding: 11px 20px;
+  background: var(--primary);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s;
+}
+.fetchBtn:hover { background: var(--primary-h); }
+
+/* ── Divider ── */
+.divider {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 4px 0;
+}
+
+.stepLabel {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .6px;
+  color: var(--muted);
+}
+
+/* ── Product preview card (Delete page) ── */
+.productPreview {
+  background: #fff7f7;
+  border: 1px solid #fecaca;
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+.productPreview img {
+  width: 72px; height: 72px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid #fecaca;
+  flex-shrink: 0;
+}
+.previewInfo h4 { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+.previewInfo p  { font-size: 13px; color: var(--muted); }
+.previewPrice   { color: #dc2626; font-weight: 700; }
